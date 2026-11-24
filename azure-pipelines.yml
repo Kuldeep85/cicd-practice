@@ -1,0 +1,12 @@
+trigger:
+  branches:
+    include: [main]
+
+pool:
+  name: Default
+
+steps:
+  - script: |
+      echo "Build $(Build.BuildId) on branch $(Build.SourceBranchName)"
+      node --version || echo "node is not installed on this agent"
+    displayName: Show build info
