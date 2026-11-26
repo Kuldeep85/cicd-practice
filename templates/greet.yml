@@ -1,0 +1,8 @@
+parameters:
+  - name: who
+    type: string
+    default: world
+
+steps:
+  - script: echo "Hello ${{ parameters.who }}"
+    displayName: Greet ${{ parameters.who }}

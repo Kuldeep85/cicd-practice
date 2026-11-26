@@ -1,26 +1,42 @@
-parameters:
-  - name: flag
-    displayName: Run the extra step?
-    type: boolean
-    default: false
-
 trigger:
   branches:
     include: [main]
 
-variables:
-  greeting: Hello
+parameters:
+  - name: runDeploy
+    displayName: Run the deploy stage?
+    type: boolean
+    default: false
 
 pool:
-  name: Default
+  vmImage: ubuntu-latest   # or: name: Default
 
-steps:
-  - script: |
-      echo "Build $(Build.BuildId) on branch $(Build.SourceBranchName)"
-      node --version || echo "node is not installed on this agent"
-    displayName: Show build info
-  - script: echo "$(greeting) from Azure Pipelines"
-    displayName: Print greeting
-  - script: echo "flag is on"
-    displayName: Flag step
-    condition: eq('${{ parameters.flag }}', 'true')
+stages:
+  - stage: Build
+    jobs:
+      - job: build
+        steps:
+          - template: templates/greet.yml
+            parameters:
+              who: Build
+          - script: |
+              mkdir -p out && echo "build $(Build.BuildId)" > out/build.txt
+            displayName: Create output
+          - publish: out
+            artifact: build-output
+
+  - stage: Test
+    dependsOn: Build
+    jobs:
+      - job: test
+        steps:
+          - script: echo "tests would run here"
+            displayName: Test
+
+  - stage: Deploy
+    dependsOn: Test
+    condition: and(succeeded(), eq('${{ parameters.runDeploy }}', 'true'))
+    jobs:
+      - job: deploy
+        steps:
+          - script: echo "deploying"
