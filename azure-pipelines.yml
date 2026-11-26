@@ -19,6 +19,7 @@ stages:
           - template: templates/greet.yml
             parameters:
               who: Build
+              when: tomorrow
           - script: |
               mkdir -p out && echo "build $(Build.BuildId)" > out/build.txt
             displayName: Create output
@@ -30,8 +31,16 @@ stages:
     jobs:
       - job: test
         steps:
-          - script: echo "tests would run here"
+          - script: |
+              echo "tests would run here"
+              sleep 20
             displayName: Test
+      - job: lint
+        steps:
+          - script: |
+              echo "lint would run here"
+              sleep 20
+            displayName: Lint
 
   - stage: Deploy
     dependsOn: Test
